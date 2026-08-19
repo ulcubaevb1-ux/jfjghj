@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Шар Предсказаний</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: radial-gradient(circle at center, #1b1528 0%, #09070f 100%);
+      color: #fff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      font-size: 2rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      text-shadow: 0 0 10px rgba(138, 43, 226, 0.8);
+      text-align: center;
+    }
+
+    .container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    /* Магический шар */
+    .magic-ball {
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #4a2b72 0%, #120824 70%, #000 100%);
+      box-shadow: 
+        inset -10px -10px 30px rgba(0, 0, 0, 0.9),
+        inset 10px 10px 30px rgba(255, 255, 255, 0.2),
+        0 0 50px rgba(138, 43, 226, 0.4);
+      position: relative;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, box-shadow 0.3s ease;
+      user-select: none;
+    }
+
+    .magic-ball:hover {
+      box-shadow: 
+        inset -10px -10px 30px rgba(0, 0, 0, 0.9),
+        inset 10px 10px 30px rgba(255, 255, 255, 0.3),
+        0 0 70px rgba(138, 43, 226, 0.7);
+    }
+
+    /* Окошко с фразой внутри шара */
+    .window {
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #180d2e 0%, #05020a 100%);
+      border: 2px solid rgba(138, 43, 226, 0.5);
+      box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 15px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Восьмёрка до нажатия */
+    .eight {
+      font-size: 5rem;
+      font-weight: bold;
+      color: rgba(255, 255, 255, 0.8);
+      text-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+      transition: opacity 0.5s ease;
+    }
+
+    /* Текст предсказания */
+    .phrase {
+      font-size: 0.85rem;
+      line-height: 1.3;
+      color: #e0d5f5;
+      text-shadow: 0 0 8px rgba(186, 85, 211, 0.8);
+      opacity: 0;
+      transform: scale(0.8);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      position: absolute;
+      word-wrap: break-word;
+      max-height: 160px;
+      overflow-y: auto;
+      padding: 0 5px;
+    }
+
+    .phrase.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Анимация тряски при клике */
+    .shake {
+      animation: shakeAnim 0.5s ease-in-out;
+    }
+
+    @keyframes shakeAnim {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-10px, 5px) rotate(-5deg); }
+      40% { transform: translate(10px, -5px) rotate(5deg); }
+      60% { transform: translate(-5px, 5px) rotate(-3deg); }
+      80% { transform: translate(5px, -2px) rotate(2deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+
+    .hint {
+      margin-top: 30px;
+      font-size: 0.9rem;
+      color: #a093b8;
+      letter-spacing: 1px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Шар Судьбы</h1>
+    <div class="magic-ball" id="ball">
+      <div class="window">
+        <div class="eight" id="eight">8</div>
+        <div class="phrase" id="phrase"></div>
+      </div>
+    </div>
+    <p class="hint">Нажми на шар, чтобы узнать правду</p>
+  </div>
+
+  <script>
+    const phrases = [
+      "Вика, твой интеллект — как дырявый презерватив: толку ноль, а вреда дохера.",
+      "У тебя лицо такое, будто ты им хуй заворачивала.",
+      "Вика, ты настолько тупая, что даже эхо не повторяет за тобой, блять.",
+      "Твой мозг — как старый комп: включается через раз, а виснет на ровном месте.",
+      "Вика, ты — живой пример того, что природа может обосраться по-крупному.",
+      "У тебя харизма как у гнилой картошки — только мух привлекаешь.",
+      "Вика, твой голос звучит так, будто кота за яйца тянут.",
+      "Ты настолько пустая, что внутри тебя ветер гуляет и свистит, сука.",
+      "Вика, ты выглядишь так, будто тебя лепили из того, что под стол упало.",
+      "Твоё чувство стиля — это пиздец, который даже слепой заметит.",
+      "Вика, ты — причина, по которой в зоопарке таблички ставят, а не людей пускают.",
+      "Ты настолько токсична, что рядом с тобой хочется надеть скафандр, ебать.",
+      "Вика, твоя логика — это как член у импотента: вроде есть, а толку ноль.",
+      "Ты строишь из себя принцессу, но даже дворняги от тебя шарахаются.",
+      "Вика, твоя самооценка выше, чем хуй Дон Кихота, но база — пиздец.",
+      "У тебя столько же шарма, сколько у мокрой тряпки в сортире.",
+      "Вика, ты — как геморрой: все о тебе знают, но никто не хочет видеть.",
+      "Твои идеи хуже, чем план по отоплению ада снежками.",
+      "Вика, у тебя лицо такое, будто ты всю жизнь жрала лимоны с кожурой.",
+      "Ты — главная причина, по которой я верю в теорию деградации, блять.",
+      "Вика, твой смех звучит как дрель на бетоне — уши в трубочку сворачиваются.",
+      "У тебя характер как наждачка — всех трёшь, а сама только хуже становишься.",
+      "Вика, ты настолько предсказуема, что даже календарь от тебя устал.",
+      "Ты — живой баг в прошивке человечества, ебать.",
+      "Вика, твои фото — лучшее средство для контрацепции: посмотрел — и ничего не хочешь.",
+      "Ты — как плохое пиво: и пьёшь через силу, и голова болит.",
+      "Вика, твой внутренний мир — это пустая комната с одним стулом и пауком.",
+      "Ты настолько бесишь, что даже интернет лагает рядом с тобой.",
+      "Вика, ты — доказательство, что эволюция иногда идёт по пизде.",
+      "Твоя главная победа — это то, что ты ещё не сдохла от собственной тупости.",
+      "Вика, у тебя чувство юмора на уровне «упал, обосрался, смешно?».",
+      "Ты — как соль в рану, только без соли, просто рана, которая гноится.",
+      "Вика, твоя уверенность в себе построена на чужом говне.",
+      "Ты выглядишь как оскорбление для всей женской линии эволюции.",
+      "Вика, твой мозг — как браузер с вирусами: всё тормозит и вылетает.",
+      "Ты настолько поверхностна, что в тебе можно утонуть, даже не замочив ноги.",
+      "Вика, ты — причина, почему психологи дерут три шкуры за сеанс.",
+      "Твой голос идеально подходит для озвучки фильмов ужасов, без иронии.",
+      "Вика, ты — как гондон с дыркой: бесполезна и опасна.",
+      "Ты — человек, который ищет смысл там, где его нет, и теряет там, где он был.",
+      "Вика, твоя улыбка — это крик души, которую никто не услышал.",
+      "Ты настолько упряма, что даже ослы на тебя обижаются.",
+      "Вика, ты — как такси без колёс: просто стоишь и бесишь всех.",
+      "Твои аргументы слабее, чем чай у бабушки в деревне.",
+      "Вика, ты — живой мем, который никто не хочет сохранять.",
+      "Ты настолько неинтересна, что даже скука от тебя устаёт, блять.",
+      "Вика, твой потенциал — это дыра, куда утекли все надежды.",
+      "Ты — как конец света: все о тебе говорят, но никто не хочет встречать.",
+      "Вика, ты — единственная, кто умудряется быть похожей на все ошибки сразу.",
+      "И последнее, хули: ты настолько выносишь мозг, что даже КамАЗ отдыхает по сравнению с тобой.",
+      "Вика такая доступная, что даже уличный Wi-Fi завидует её скорости подключения, блять.",
+      "У Вики гулянки короче, чем у кобеля в течку — вышла, махнула хвостом, и уже полрайона оббегала, сука.",
+      "Вика настолько «гостеприимная», что у неё в записной книжке вместо контактов — очередь по номерам, как в МФЦ,   ебать.",
+      "Если Вика — шалава, то она как такси: стоит недорого, берёт всех, но маршрут всегда кривой, и в итоге ты не там      выходишь, хули.",
+      "У Вики столько поклонников, что даже у памятника «Тысячелетие России» меньше туристов, но все приходят с одной целью — сфоткаться и свалить."
+    ];
+
+    const ball = document.getElementById('ball');
+    const eight = document.getElementById('eight');
+    const phraseEl = document.getElementById('phrase');
+    let isAnimating = false;
+
+    ball.addEventListener('click', () => {
+      if (isAnimating) return;
+      isAnimating = true;
+
+      // Скрываем цифру 8 и предыдущую фразу
+      eight.style.opacity = '0';
+      phraseEl.classList.remove('show');
+
+      // Добавляем класс анимации тряски
+      ball.classList.add('shake');
+
+      setTimeout(() => {
+        // Выбираем случайную фразу из массива
+        const randomIndex = Math.floor(Math.random() * phrases.length);
+        phraseEl.textContent = phrases[randomIndex];
+
+        // Показываем фразу
+        phraseEl.classList.add('show');
+        
+        // Убираем класс тряски
+        ball.classList.remove('shake');
+        isAnimating = false;
+      }, 500);
+    });
+  </script>
+</body>
+</html>
+
+
+
+
